@@ -1,0 +1,21 @@
+[Unit]
+Description=Socket Listener Service
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=5
+
+# Stoppa och ta bort gammal container om den finns
+ExecStartPre=-/usr/bin/docker stop socket-listener
+ExecStartPre=-/usr/bin/docker rm socket-listener
+
+# Starta container med volym för persistent data
+ExecStart=/usr/bin/docker run --name socket-listener --rm -p 9999:9999 -v socket-data:/data socket-listener:latest
+
+ExecStop=/usr/bin/docker stop socket-listener
+
+[Install]
+WantedBy=multi-user.target
